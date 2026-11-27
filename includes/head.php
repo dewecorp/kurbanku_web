@@ -3,7 +3,21 @@
 <head>
   <meta charset="UTF-8"/>
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-  <title>QurbanKu - Sistem Manajemen Tabungan Qurban</title>
+  <?php
+  $pageTitles = [
+    'dashboard'  => 'Dashboard Utama',
+    'anggota'    => 'Daftar Shohibul',
+    'setoran'    => 'Catat Setoran',
+    'riwayat'    => 'Riwayat Setoran',
+    'kelompok'   => 'Kelompok Qurban',
+    'tahap'      => 'Tahap Aktif',
+    'rekap'      => 'Rekapitulasi Setoran',
+    'pengguna'   => 'Manajemen Pengguna',
+    'pengaturan' => 'Pengaturan Sistem'
+  ];
+  $activeTitle = $pageTitles[$page ?? ''] ?? 'Manajemen Tabungan Qurban';
+  ?>
+  <title><?= htmlspecialchars($activeTitle) ?> - QurbanKu</title>
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=<?= filemtime(__DIR__ . '/../assets/favicon.svg') ?>"/>
   <script src="../assets/css/tailwind.js?v=<?= filemtime(__DIR__ . '/../assets/css/tailwind.js') ?>"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>

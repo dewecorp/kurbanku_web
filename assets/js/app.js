@@ -807,6 +807,7 @@
       pengguna: ['Pengguna', 'Manajemen Pengguna']
     };
     var t = titles[page] || ['QurbanKu', 'Dashboard'];
+    document.title = t[1] + ' - QurbanKu';
     if (el('header-subtitle')) el('header-subtitle').textContent = t[0];
     if (el('header-title')) el('header-title').textContent = t[1];
     if (el('header-subtitle-mob')) el('header-subtitle-mob').textContent = t[0];
@@ -948,6 +949,12 @@
       el('deposit-bulan').value = defaultBulan;
     }
 
+    // Otomatis isi besar iuran dari pengaturan
+    var iuran = (state.data.settings && Number(state.data.settings.monthlyInstallment)) || 150000;
+    if (el('deposit-amount')) {
+      el('deposit-amount').value = Number(iuran).toLocaleString('id-ID');
+    }
+
     // Default petugas penerima uang dari akun yang login
     if (el('deposit-recorded')) {
       var currentUserName = (state.user && (state.user.name || state.user.nama)) || 'Administrator';
@@ -964,7 +971,7 @@
     if (el('deposit-date')) {
       el('deposit-date').value = String(d.tanggal || '').split(' ')[0] || todayInput();
     }
-    el('deposit-amount').value = Number(d.jumlah) || 0; el('deposit-bulan').value = d.bulan || 1;
+    el('deposit-amount').value = Number(d.jumlah) ? Number(d.jumlah).toLocaleString('id-ID') : ''; el('deposit-bulan').value = d.bulan || 1;
     el('deposit-recorded').value = d.recorded_by || ''; el('deposit-note').value = d.catatan || '';
     openModal('setoran-modal');
   };
