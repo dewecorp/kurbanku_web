@@ -18,7 +18,7 @@ include '../includes/topbar.php';
         <button class="px-3 py-2 border border-slate-200 hover:border-slate-300 text-slate-600 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition bg-white" onclick="printRekapReport()"><i class="w-3.5 h-3.5" data-lucide="printer"></i> Cetak Rekap</button>
       </div>
     </div>
-    <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0 border border-slate-100 rounded-xl">
+    <div class="rekap-scroll-mobile overflow-x-auto custom-scrollbar -mx-6 sm:mx-0 border border-slate-100 rounded-xl">
       <p class="md:hidden text-[10px] text-slate-400 px-4 pt-3 pb-1"><i class="fa-solid fa-arrows-left-right mr-1"></i>Geser kanan untuk lihat semua kolom</p>
       <table class="w-full text-center text-xs border-collapse min-w-[700px]">
         <thead id="rekap-table-head"></thead>

@@ -199,15 +199,100 @@
       me = parts.find(function (p) { return String(p.id) === String(state.user.participantId); }) || null;
     }
 
+    var totalTarget = parts.reduce(function (s, p) { return s + (Number(p.target_saving) || 0); }, 0);
+    var totalSetor = progressOf(parts.map(function (p) { return p.id; }), allDeposits());
+    var totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSetor / totalTarget) * 100)) : 0;
+    var aktifTahap = state.data.tahaps.find(function (t) { return t.id === state.currentTahapId; });
+    var tahapNama = aktifTahap ? aktifTahap.nama : 'Tahap Aktif';
+
+    // HERO WALLET CARD ADMIN (Mobile Banking Style)
+    var mobHero = el('mobile-wallet-hero');
+    if (mobHero) {
+      mobHero.innerHTML =
+        '<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-900 p-5 text-white shadow-xl shadow-emerald-950/20">' +
+          '<div class="absolute -right-6 -bottom-8 opacity-10 text-white pointer-events-none">' +
+            '<i class="fa-solid fa-kaaba text-9xl"></i>' +
+          '</div>' +
+          '<div class="flex items-center justify-between relative z-10">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="w-7 h-7 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center text-amber-300 text-xs shadow-inner"><i class="fa-solid fa-kaaba"></i></span>' +
+              '<div>' +
+                '<h4 class="text-[11px] font-bold tracking-wide text-emerald-100">QurbanKu <span class="text-amber-300">Wallet</span></h4>' +
+                '<p class="text-[9px] text-emerald-300/80">Keluarga Besar H. Dimyati</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="px-2.5 py-1 bg-white/15 backdrop-blur-md rounded-full text-[10px] font-bold text-emerald-200 border border-white/10 flex items-center gap-1.5">' +
+              '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>' + esc(tahapNama) +
+            '</span>' +
+          '</div>' +
+          '<div class="mt-4 relative z-10">' +
+            '<span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-200/90">Total Tabungan Terkumpul</span>' +
+            '<div class="text-2xl font-black tracking-tight text-white mt-0.5">' + fmtMoney(totalSetor) + '</div>' +
+          '</div>' +
+          '<div class="mt-3 relative z-10 space-y-1">' +
+            '<div class="flex justify-between text-[10px] text-emerald-200/90 font-medium">' +
+              '<span>Target: ' + fmtMoney(totalTarget) + '</span>' +
+              '<span class="font-bold text-amber-300">' + totalPct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-2 bg-emerald-950/50 rounded-full overflow-hidden p-0.5">' +
+              '<div class="h-full bg-gradient-to-r from-amber-400 to-emerald-300 rounded-full transition-all duration-700" style="width:' + totalPct + '%"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-4 pt-3 border-t border-white/10 flex items-center gap-2 relative z-10">' +
+            '<a href="setoran.php" class="flex-1 py-2 px-3 bg-white hover:bg-emerald-50 text-emerald-900 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/10 transition active:scale-95">' +
+              '<i class="fa-solid fa-plus-circle text-emerald-600"></i> Catat Setor' +
+            '</a>' +
+            '<a href="rekap.php" class="flex-1 py-2 px-3 bg-white/15 hover:bg-white/20 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 backdrop-blur-md border border-white/15 transition active:scale-95">' +
+              '<i class="fa-solid fa-table-list text-amber-300"></i> Lihat Rekap' +
+            '</a>' +
+          '</div>' +
+        '</div>';
+    }
+
     // hero (anggota)
     var hero = el('dashboard-hero');
     if (hero) {
       if (isShohibul && me) {
+        var myTarget = Number(me.target_saving) || 0;
+        var myAll = deps.filter(function (d) { return String(d.anggota_id) === String(me.id); });
+        var mySetor = myAll.reduce(function (s, d) { return s + (Number(d.jumlah) || 0); }, 0);
+        var myPct = myTarget > 0 ? Math.min(100, Math.round((mySetor / myTarget) * 100)) : 0;
         hero.innerHTML =
-          '<div class="bg-gradient-to-br from-emerald-900 to-emerald-700 rounded-2xl p-6 text-white shadow-lg">' +
-            '<p class="text-emerald-200/80 text-sm font-medium">Assalamu\'alaikum Warahmatullahi Wabarakatuh</p>' +
-            '<h2 class="text-2xl font-extrabold mt-1">Selamat datang, ' + esc(me.nama) + '</h2>' +
-            '<p class="text-emerald-100/80 text-xs mt-1">Keluarga Besar H. Dimyati &middot; Semoga ibadah qurban kita diterima Allah SWT.</p>' +
+          '<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-900 p-5 text-white shadow-xl shadow-emerald-950/20">' +
+            '<div class="absolute -right-6 -bottom-8 opacity-10 text-white pointer-events-none">' +
+              '<i class="fa-solid fa-kaaba text-9xl"></i>' +
+            '</div>' +
+            '<div class="flex items-center justify-between relative z-10">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-7 h-7 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center text-amber-300 text-xs"><i class="fa-solid fa-user-check"></i></span>' +
+                '<div>' +
+                  '<h4 class="text-[11px] font-bold text-emerald-100">Akun Tabungan Qurban</h4>' +
+                  '<p class="text-[9px] text-emerald-300/80">' + esc(me.nama) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<span class="px-2.5 py-1 bg-white/15 backdrop-blur-md rounded-full text-[10px] font-bold text-emerald-200 border border-white/10">' + esc(tahapNama) + '</span>' +
+            '</div>' +
+            '<div class="mt-4 relative z-10">' +
+              '<span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-200/90">Tabungan Saya Terkumpul</span>' +
+              '<div class="text-2xl font-black text-white mt-0.5">' + fmtMoney(mySetor) + '</div>' +
+            '</div>' +
+            '<div class="mt-3 relative z-10 space-y-1">' +
+              '<div class="flex justify-between text-[10px] text-emerald-200 font-medium">' +
+                '<span>Target: ' + fmtMoney(myTarget) + '</span>' +
+                '<span class="font-bold text-amber-300">' + myPct + '%</span>' +
+              '</div>' +
+              '<div class="w-full h-2 bg-emerald-950/50 rounded-full overflow-hidden p-0.5">' +
+                '<div class="h-full bg-gradient-to-r from-amber-400 to-emerald-300 rounded-full transition-all duration-700" style="width:' + myPct + '%"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mt-4 pt-3 border-t border-white/10 flex items-center gap-2 relative z-10">' +
+              '<a href="riwayat.php" class="flex-1 py-2 px-3 bg-white text-emerald-950 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">' +
+                '<i class="fa-solid fa-receipt text-emerald-600"></i> Riwayat' +
+              '</a>' +
+              '<a href="rekap.php" class="flex-1 py-2 px-3 bg-white/15 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 backdrop-blur-md border border-white/15 active:scale-95 transition">' +
+                '<i class="fa-solid fa-chart-pie text-amber-300"></i> Rekap' +
+              '</a>' +
+            '</div>' +
           '</div>';
       } else {
         hero.innerHTML = '';
@@ -218,31 +303,29 @@
     var statBox = el('dashboard-stats');
     if (statBox) {
       if (isShohibul && me) {
-        var myTarget = Number(me.target_saving) || 0;
-        var myAll = deps.filter(function (d) { return String(d.anggota_id) === String(me.id); });
-        var mySetor = myAll.reduce(function (s, d) { return s + (Number(d.jumlah) || 0); }, 0);
-        var myMonthsPaid = myAll.filter(function (d) { return d.bulan >= 1 && d.bulan <= 12; })
+        var myTarget2 = Number(me.target_saving) || 0;
+        var myAll2 = deps.filter(function (d) { return String(d.anggota_id) === String(me.id); });
+        var mySetor2 = myAll2.reduce(function (s, d) { return s + (Number(d.jumlah) || 0); }, 0);
+        var myMonthsPaid = myAll2.filter(function (d) { return d.bulan >= 1 && d.bulan <= 12; })
           .reduce(function (acc, d) { acc[d.bulan] = true; return acc; }, {});
         var myMonthsCount = Object.keys(myMonthsPaid).length;
-        var bulanBerjalan = myAll.reduce(function (m, d) { return Math.max(m, Number(d.bulan) || 0); }, 0);
+        var bulanBerjalan = myAll2.reduce(function (m, d) { return Math.max(m, Number(d.bulan) || 0); }, 0);
         var myTunggak = bulanBerjalan > 0 ? Math.max(0, bulanBerjalan - myMonthsCount) : 0;
-        var myPct = myTarget > 0 ? Math.min(100, Math.round((mySetor / myTarget) * 100)) : 0;
+        var myPct2 = myTarget2 > 0 ? Math.min(100, Math.round((mySetor2 / myTarget2) * 100)) : 0;
         statBox.innerHTML =
-          statCard('Setoran Saya', fmtMoney(mySetor), 'wallet', 'text-sky-600', 'bg-sky-50', 'from-sky-500 to-blue-600') +
-          statCard('Target Tabungan', fmtMoney(myTarget), 'target', 'text-violet-600', 'bg-violet-50', 'from-violet-500 to-purple-600') +
-          statCard('Tunggakan/Belum Bayar', myTunggak + ' bln', 'alert-triangle', 'text-rose-600', 'bg-rose-50', 'from-rose-500 to-pink-600') +
-          statCard('Progress', myPct + '%', 'check-circle', 'text-amber-600', 'bg-amber-50', 'from-amber-500 to-orange-600');
+          statCard('Setoran Saya', fmtMoney(mySetor2), 'fa-wallet', 'text-sky-600', 'bg-sky-50') +
+          statCard('Target Tabungan', fmtMoney(myTarget2), 'fa-bullseye', 'text-violet-600', 'bg-violet-50') +
+          statCard('Tunggakan', myTunggak + ' bln', 'fa-triangle-exclamation', 'text-rose-600', 'bg-rose-50') +
+          statCard('Pencapaian', myPct2 + '%', 'fa-circle-check', 'text-amber-600', 'bg-amber-50');
       } else {
-        var totalTarget = parts.reduce(function (s, p) { return s + (Number(p.target_saving) || 0); }, 0);
-        var totalSetor = progressOf(parts.map(function (p) { return p.id; }), allDeposits());
         var lunas = parts.filter(function (p) {
           return (Number(p.target_saving) || 0) > 0 && depositSum(p.id, deps) >= Number(p.target_saving);
         }).length;
         statBox.innerHTML =
-          statCard('Total Shohibul', parts.length, 'users', 'text-emerald-600', 'bg-emerald-50', 'from-emerald-500 to-teal-600') +
-          statCard('Total Setoran', fmtMoney(totalSetor), 'wallet', 'text-sky-600', 'bg-sky-50', 'from-sky-500 to-blue-600') +
-          statCard('Target Tabungan', fmtMoney(totalTarget), 'target', 'text-violet-600', 'bg-violet-50', 'from-violet-500 to-purple-600') +
-          statCard('Lunas', lunas + ' / ' + parts.length, 'check-circle', 'text-amber-600', 'bg-amber-50', 'from-amber-500 to-orange-600');
+          statCard('Shohibul', parts.length + ' Orang', 'fa-users', 'text-emerald-600', 'bg-emerald-50') +
+          statCard('Setoran', fmtShort(totalSetor), 'fa-money-bill-wave', 'text-sky-600', 'bg-sky-50') +
+          statCard('Target', fmtShort(totalTarget), 'fa-bullseye', 'text-violet-600', 'bg-violet-50') +
+          statCard('Lunas', lunas + ' / ' + parts.length, 'fa-circle-check', 'text-amber-600', 'bg-amber-50');
       }
     }
 
@@ -258,11 +341,11 @@
           var t = grpParts.reduce(function (s, p) { return s + (Number(p.target_saving) || 0); }, 0);
           var cur = progressOf(ids, deps);
           var pct = t > 0 ? Math.min(100, Math.round((cur / t) * 100)) : 0;
-          return '<div class="bg-gradient-to-br from-emerald-50 to-white p-4 rounded-xl border border-emerald-100">' +
-            '<div class="flex justify-between items-center mb-1"><span class="text-xs font-bold text-slate-800">' + esc(g.nama) + '</span>' +
-            '<span class="text-[10px] font-bold text-emerald-600">' + pct + '%</span></div>' +
-            '<div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-500" style="width:' + pct + '%"></div></div>' +
-            '<div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>' + fmtMoney(cur) + '</span><span>' + fmtMoney(t) + '</span></div>' +
+          return '<div class="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-200 transition">' +
+            '<div class="flex justify-between items-center mb-1.5"><span class="text-xs font-bold text-slate-800">' + esc(g.nama) + '</span>' +
+            '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">' + pct + '%</span></div>' +
+            '<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:' + pct + '%"></div></div>' +
+            '<div class="flex justify-between text-[10px] text-slate-400 mt-1.5 font-medium"><span>' + fmtMoney(cur) + '</span><span>' + fmtMoney(t) + '</span></div>' +
             '</div>';
         }).join('');
       }
@@ -272,12 +355,14 @@
     renderPersonalCard(parts, deps);
   }
 
-  function statCard(label, val, icon, color, bg, grad) {
-    var cardCls = grad ? 'bg-gradient-to-br ' + grad + ' border-transparent' : 'bg-white border-slate-200/80';
-    return '<div class="p-4 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 ' + cardCls + '">' +
-      '<div class="flex items-center justify-between"><span class="text-[11px] font-bold ' + (grad ? 'text-emerald-50' : 'text-slate-500') + ' uppercase tracking-wider">' + label + '</span>' +
-      '<span class="w-9 h-9 rounded-lg ' + (grad ? 'bg-white/25' : bg) + ' flex items-center justify-center ' + (grad ? 'text-white' : color) + '"><i class="w-4 h-4 ' + (grad ? '' : color) + '" data-lucide="' + icon + '"></i></span></div>' +
-      '<p class="text-2xl font-extrabold mt-2 ' + (grad ? 'text-white' : 'text-slate-900') + '">' + esc(val) + '</p></div>';
+  function statCard(label, val, faIcon, color, bg) {
+    return '<div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition">' +
+      '<div class="flex items-center justify-between mb-1.5">' +
+        '<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">' + label + '</span>' +
+        '<div class="w-7 h-7 rounded-xl ' + bg + ' ' + color + ' flex items-center justify-center text-xs shrink-0"><i class="fa-solid ' + faIcon + '"></i></div>' +
+      '</div>' +
+      '<p class="text-base md:text-lg font-black text-slate-900 leading-tight truncate">' + esc(val) + '</p>' +
+    '</div>';
   }
 
   function renderPersonalCard(parts, deps) {
@@ -370,15 +455,33 @@
     }).join('');
     if (mc) mc.innerHTML = groups.map(function (g) {
       var count = ad.parts.filter(function (p) { return p.kelompok_id === g.id; }).length;
+      var icon = g.tipe === 'Kambing' ? 'fa-sheep' : 'fa-cow';
+      var badgeBg = g.tipe === 'Kambing' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
       return '<div class="mob-card">' +
-        '<div class="mob-card-row"><span class="mob-card-label">Kelompok</span><span class="mob-card-val">' + esc(g.nama) + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">Tipe</span><span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded-full">' + esc(g.tipe || '-') + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">Target</span><span class="mob-card-val text-emerald-700">' + fmtMoney(g.target) + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">Anggota</span><span class="mob-card-val">' + count + ' orang</span></div>' +
+        '<div class="flex items-center justify-between mb-2.5">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<div class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-sm shadow-xs">' +
+              '<i class="fa-solid fa-kaaba"></i>' +
+            '</div>' +
+            '<div>' +
+              '<h4 class="text-xs font-bold text-slate-900 leading-tight">' + esc(g.nama) + '</h4>' +
+              '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ' + badgeBg + ' uppercase tracking-wider mt-0.5 inline-block">' + esc(g.tipe || 'Sapi') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="text-right">' +
+            '<span class="text-[10px] text-slate-400 font-semibold block">Anggota</span>' +
+            '<span class="text-xs font-black text-slate-800">' + count + ' Orang</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mob-card-row">' +
+          '<span class="mob-card-label">Target Anggaran</span>' +
+          '<span class="mob-card-val text-emerald-700 font-black">' + fmtMoney(g.target) + '</span>' +
+        '</div>' +
         '<div class="mob-card-actions">' +
-        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditGroup(\'' + esc(g.id) + '\')">Edit</button>' +
-        '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteKelompok\',\'' + esc(g.id) + '\',\'' + esc(g.nama) + '\')">Hapus</button>' +
-        '</div></div>';
+          '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditGroup(\'' + esc(g.id) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+          '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteKelompok\',\'' + esc(g.id) + '\',\'' + esc(g.nama) + '\')"><i class="fa-solid fa-trash-can"></i> Hapus</button>' +
+        '</div>' +
+      '</div>';
     }).join('');
   }
 
@@ -411,15 +514,32 @@
     }).join('');
     if (mc) mc.innerHTML = list.map(function (p) {
       var g = ad.groups.find(function (x) { return x.id === p.kelompok_id; });
+      var initial = (p.nama || '?').charAt(0).toUpperCase();
+      var waClean = (p.whatsapp || '').replace(/[^\d]/g, '');
+      if (waClean.startsWith('0')) waClean = '62' + waClean.slice(1);
+      var waBtn = waClean ? '<a href="https://wa.me/' + waClean + '" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1 hover:bg-emerald-100"><i class="fa-brands fa-whatsapp text-xs"></i> ' + esc(p.whatsapp) + '</a>' : '<span class="text-slate-400 text-xs">-</span>';
       return '<div class="mob-card">' +
-        '<div class="mob-card-row"><span class="mob-card-label">Nama</span><span class="mob-card-val">' + esc(p.nama) + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">WA</span><span class="mob-card-val">' + esc(p.whatsapp || '-') + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">Kelompok</span><span class="mob-card-val">' + (g ? esc(g.nama) : '-') + '</span></div>' +
-        '<div class="mob-card-row"><span class="mob-card-label">Target</span><span class="mob-card-val text-emerald-700">' + fmtMoney(p.target_saving) + '</span></div>' +
+        '<div class="flex items-center gap-3 mb-2.5">' +
+          '<div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">' + initial + '</div>' +
+          '<div class="flex-1 min-w-0">' +
+            '<h4 class="text-xs font-bold text-slate-900 truncate leading-tight">' + esc(p.nama) + '</h4>' +
+            '<p class="text-[10px] text-slate-400 mt-0.5">' + (g ? '<span class="text-emerald-600 font-semibold">' + esc(g.nama) + '</span>' : 'Tanpa Kelompok') + '</p>' +
+          '</div>' +
+          '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 font-mono text-[10px] font-bold rounded-lg shrink-0">PIN: ' + esc(p.pin || '1234') + '</span>' +
+        '</div>' +
+        '<div class="mob-card-row">' +
+          '<span class="mob-card-label">Target Tabungan</span>' +
+          '<span class="mob-card-val text-emerald-700 font-black">' + fmtMoney(p.target_saving) + '</span>' +
+        '</div>' +
+        '<div class="mob-card-row">' +
+          '<span class="mob-card-label">WhatsApp</span>' +
+          '<div>' + waBtn + '</div>' +
+        '</div>' +
         '<div class="mob-card-actions">' +
-        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditParticipant(\'' + esc(p.id) + '\')">Edit</button>' +
-        '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteAnggota\',\'' + esc(p.id) + '\',\'' + esc(p.nama) + '\')">Hapus</button>' +
-        '</div></div>';
+          '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditParticipant(\'' + esc(p.id) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+          '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteAnggota\',\'' + esc(p.id) + '\',\'' + esc(p.nama) + '\')"><i class="fa-solid fa-trash-can"></i> Hapus</button>' +
+        '</div>' +
+      '</div>';
     }).join('');
   }
 
@@ -478,23 +598,35 @@
 
     // Cards (mobile)
     if (mc) {
-      if (!slice.length) { mc.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada transaksi.</p>'; }
+      if (!slice.length) { mc.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi.</p>'; }
       else {
         mc.innerHTML = slice.map(function (d) {
           var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
-          var nameRow = isShohibul ? '' : '<div class="mob-card-row"><span class="mob-card-label">Shohibul</span><span class="mob-card-val">' + (p ? esc(p.nama) : '-') + '</span></div>';
           var actions = isShohibul ? '' :
             '<div class="mob-card-actions">' +
-            '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditDeposit(\'' + esc(d.id) + '\')">Edit</button>' +
-            '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteSetoran\',\'' + esc(d.id) + '\')">Hapus</button>' +
+            '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditDeposit(\'' + esc(d.id) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+            '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteSetoran\',\'' + esc(d.id) + '\')"><i class="fa-solid fa-trash-can"></i> Hapus</button>' +
             '</div>';
           return '<div class="mob-card">' +
-            nameRow +
-            '<div class="mob-card-row"><span class="mob-card-label">Tanggal</span><span class="mob-card-val">' + fmtTanggalID(d.tanggal) + '</span></div>' +
-            '<div class="mob-card-row"><span class="mob-card-label">Bulan</span><span class="mob-card-val">Bulan ' + (d.bulan || '-') + '</span></div>' +
-            '<div class="mob-card-row"><span class="mob-card-label">Jumlah</span><span class="mob-card-val text-emerald-700 font-bold">' + fmtMoney(d.jumlah) + '</span></div>' +
-            (d.catatan ? '<div class="mob-card-row"><span class="mob-card-label">Catatan</span><span style="color:#64748b;font-size:11px;">' + esc(d.catatan) + '</span></div>' : '') +
-            actions + '</div>';
+            '<div class="flex items-start justify-between gap-2 mb-2">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shadow-xs shrink-0">' +
+                  '<i class="fa-solid fa-money-bill-wave"></i>' +
+                '</div>' +
+                '<div>' +
+                  '<h4 class="text-xs font-bold text-slate-900 leading-tight">' + (isShohibul ? 'Setoran Tabungan' : (p ? esc(p.nama) : 'Anggota')) + '</h4>' +
+                  '<p class="text-[10px] text-slate-400 mt-0.5">' + fmtTanggalID(d.tanggal) + ' &bull; <span class="font-semibold text-emerald-700">Bulan ' + (d.bulan || '-') + '</span></p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="text-right shrink-0">' +
+                '<div class="text-xs font-black text-emerald-700">+' + fmtMoney(d.jumlah) + '</div>' +
+                '<span class="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-100/70 text-emerald-800 rounded-md">Berhasil</span>' +
+              '</div>' +
+            '</div>' +
+            (d.recorded_by ? '<div class="mob-card-row"><span class="mob-card-label">Penerima</span><span class="mob-card-val">' + esc(d.recorded_by) + '</span></div>' : '') +
+            (d.catatan ? '<div class="mob-card-row"><span class="mob-card-label">Catatan</span><span class="text-slate-600 text-[11px] italic">' + esc(d.catatan) + '</span></div>' : '') +
+            actions +
+          '</div>';
         }).join('');
       }
     }
@@ -614,6 +746,33 @@
       sel.innerHTML = '<option value="">-- Pilih Anggota --</option>' + ad.parts.map(function (p) {
         return '<option value="' + esc(p.id) + '">' + esc(p.nama) + '</option>';
       }).join('');
+
+      // Auto update bulan berikutnya saat shohibul dipilih
+      if (!sel._hasAutoBulanListener) {
+        sel._hasAutoBulanListener = true;
+        sel.addEventListener('change', function () {
+          var pId = sel.value;
+          var adCurrent = activeData();
+          var bInput = el('deposit-bulan');
+          if (!bInput) return;
+          if (pId) {
+            var pBulanList = adCurrent.deps.filter(function (d) {
+              return String(d.anggota_id) === String(pId);
+            }).map(function (d) { return Number(d.bulan); });
+            var nextBulan = 1;
+            for (var i = 1; i <= 12; i++) {
+              if (pBulanList.indexOf(i) === -1) {
+                nextBulan = i;
+                break;
+              }
+            }
+            bInput.value = nextBulan;
+          } else {
+            var maxB = adCurrent.deps.reduce(function (m, d) { return Math.max(m, Number(d.bulan) || 0); }, 0);
+            bInput.value = maxB > 0 ? Math.min(12, maxB + 1) : 1;
+          }
+        });
+      }
     }
     var b = el('deposit-bulan');
     if (b && !b.options.length) {
@@ -640,16 +799,18 @@
       dashboard: ['Ringkasan Tabungan', 'Dashboard Utama'],
       tahap: ['Manajemen Tahap', 'Tahap Aktif'],
       kelompok: ['Daftar Kelompok', 'Kelompok Qurban'],
-      anggota: ['Daftar Anggota', 'Anggota Shohibul'],
+      anggota: ['Daftar Shohibul', 'Anggota Shohibul'],
       setoran: ['Transaksi', 'Catat Setoran'],
       rekap: ['Rekapitulasi', 'Rekapitulasi Tabungan'],
-      riwayat: ['Riwayat', 'Riwayat Setoran Saya'],
-      pengaturan: ['Pengaturan', 'Pengaturan Cloud'],
+      riwayat: ['Riwayat Transaksi', 'Riwayat Setoran'],
+      pengaturan: ['Pengaturan', 'Pengaturan Sistem'],
       pengguna: ['Pengguna', 'Manajemen Pengguna']
     };
     var t = titles[page] || ['QurbanKu', 'Dashboard'];
     if (el('header-subtitle')) el('header-subtitle').textContent = t[0];
     if (el('header-title')) el('header-title').textContent = t[1];
+    if (el('header-subtitle-mob')) el('header-subtitle-mob').textContent = t[0];
+    if (el('header-title-mob')) el('header-title-mob').textContent = t[1];
     if (el('header-user-display')) el('header-user-display').textContent = (state.user && (state.user.name || state.user.nama)) || 'Pengguna';
     if (el('header-user-role')) el('header-user-role').textContent = state.user && state.user.role === 'admin' ? 'Pengurus' : 'Shohibul';
     // tahap badge
@@ -778,6 +939,21 @@
     el('deposit-form').reset();
     fillDepositSelects();
     if (el('deposit-date')) { el('deposit-date').value = todayInput(); }
+
+    // Otomatis tentukan default bulan: jika bulan 1 sudah berjalan/ada transaksi, default ke bulan berikutnya (misal bulan 2)
+    var ad = activeData();
+    var maxBulan = ad.deps.reduce(function (m, d) { return Math.max(m, Number(d.bulan) || 0); }, 0);
+    var defaultBulan = maxBulan > 0 ? Math.min(12, maxBulan + 1) : 1;
+    if (el('deposit-bulan')) {
+      el('deposit-bulan').value = defaultBulan;
+    }
+
+    // Default petugas penerima uang dari akun yang login
+    if (el('deposit-recorded')) {
+      var currentUserName = (state.user && (state.user.name || state.user.nama)) || 'Administrator';
+      el('deposit-recorded').value = currentUserName;
+    }
+
     openModal('setoran-modal');
   };
   window.openEditDeposit = function (id) {
