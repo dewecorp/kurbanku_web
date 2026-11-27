@@ -20,7 +20,8 @@ include '../includes/topbar.php';
       </div>
     </div>
     <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0 border border-slate-100 rounded-xl">
-      <table class="w-full text-center text-xs border-collapse min-w-[1000px]">
+      <p class="md:hidden text-[10px] text-slate-400 px-4 pt-3 pb-1"><i class="fa-solid fa-arrows-left-right mr-1"></i>Geser kanan untuk lihat semua kolom</p>
+      <table class="w-full text-center text-xs border-collapse min-w-[700px]">
         <thead id="rekap-table-head"></thead>
         <tbody class="divide-y divide-slate-100" id="rekap-table-body"></tbody>
       </table>

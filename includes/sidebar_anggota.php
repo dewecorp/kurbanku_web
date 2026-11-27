@@ -1,5 +1,5 @@
-<aside class="fixed md:static inset-y-0 left-0 w-64 bg-emerald-950 text-white flex flex-col shrink-0 shadow-xl z-40 transition-transform duration-300 -translate-x-full md:translate-x-0 no-print overflow-y-auto custom-scrollbar" id="app-sidebar">
-  <div class="p-6 border-b border-emerald-900/60 flex items-center justify-between shrink-0">
+<aside class="fixed inset-y-0 left-0 w-60 bg-emerald-950 text-white flex flex-col shrink-0 shadow-xl z-40 transition-transform duration-300 -translate-x-full md:translate-x-0 no-print overflow-y-auto custom-scrollbar" id="app-sidebar">
+  <div class="p-5 border-b border-emerald-900/60 flex items-center justify-between shrink-0">
     <div class="flex items-center gap-3">
       <div class="bg-emerald-800 p-2.5 rounded-xl flex items-center justify-center text-amber-300 shadow-md">
         <i class="fa-solid fa-kaaba text-lg"></i>
@@ -25,3 +25,11 @@
   </nav>
 </aside>
 <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden md:hidden" id="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
+<!-- Bottom nav mobile only -->
+<?php $cur = basename($_SERVER['PHP_SELF']); ?>
+<nav id="mobile-bottom-nav" style="grid-template-columns: repeat(3, 1fr);">
+  <a href="dashboard.php" class="<?= $cur==='dashboard.php'?'active':'' ?>"><i class="fa-solid fa-house"></i><span>Home</span></a>
+  <a href="rekap.php" class="<?= $cur==='rekap.php'?'active':'' ?>"><i class="fa-solid fa-table-list"></i><span>Rekap</span></a>
+  <a href="riwayat.php" class="<?= $cur==='riwayat.php'?'active':'' ?>"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
+</nav>

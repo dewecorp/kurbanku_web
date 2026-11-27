@@ -1,21 +1,63 @@
 <?php
-define('DB_HOST', '127.0.0.1');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'qurbanku');
+define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
+define('DB_NAME', getenv('DB_NAME') ?: 'qurbanku');
 
-// Disable error display in production
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
-// Secure session configuration
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.cookie_secure', '0');
+
 if (session_status() === PHP_SESSION_NONE) {
-    ini_set('session.cookie_httponly', '1');
-    ini_set('session.cookie_samesite', 'Lax');
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.cookie_secure', '0'); // Set to 1 if using HTTPS
     session_start();
+}
+
+define('RATE_LIMIT_WINDOW', 300); // 5 minutes
+
+define('RATE_LIMIT_MAX_ATTEMPTS', 5);
+
+function checkRateLimit($ip) {
+    $attempts = getFailedAttempts($ip);
+    $now = now();
+    $windowStart = $now - RATE_LIMIT_WINDOW * 1000;
+    
+    foreach ($attempts as $attempt) {
+        if ($attempt > $windowStart) {
+            return count($attempts);
+        }
+    }
+    
+    return 0;
+}
+
+function addFailedAttempt($ip) {
+    $pdo = getDB();
+    $now = now();
+    $pdo->prepare("INSERT INTO rate_limit (ip, timestamp) VALUES (?, ?)")->execute([$ip, $now]);
+}
+
+function getFailedAttempts($ip) {
+    $pdo = getDB();
+    $now = now();
+    $stmt = $pdo->prepare("SELECT timestamp FROM rate_limit WHERE ip = ? AND timestamp > ?");
+    $stmt->execute([$ip, $now - RATE_LIMIT_WINDOW * 1000]);
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function clearFailedAttempts($ip) {
+    $pdo = getDB();
+    $pdo->prepare("DELETE FROM rate_limit WHERE ip = ?")->execute([$ip]);
+}
+
+function cleanupRateLimit() {
+    $pdo = getDB();
+    $now = now();
+    $pdo->prepare("DELETE FROM rate_limit WHERE timestamp <= ?")->execute([$now - RATE_LIMIT_WINDOW * 1000]);
 }
 
 function getDB() {
@@ -68,4 +110,3 @@ function generateId($prefix) {
 function now() {
     return (int)(microtime(true) * 1000);
 }
-

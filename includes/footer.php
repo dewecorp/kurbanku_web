@@ -1,4 +1,5 @@
-  </div><!-- end main content -->
+  </div><!-- end content scroll wrapper -->
+</div><!-- end main content -->
 </main><!-- end main area -->
 
 <!-- NOTIFIKASI TOAST -->

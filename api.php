@@ -6,7 +6,11 @@ $pdo = getDB();
 
 // Handle CORS preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header('Access-Control-Allow-Origin: *');
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowedOrigins = explode(',', getenv('ALLOWED_ORIGINS') ?: 'localhost:8080,127.0.0.1');
+    if (!empty($origin) && in_array(parse_url($origin, PHP_URL_HOST) . (parse_url($origin, PHP_URL_PORT) ? ':' . parse_url($origin, PHP_URL_PORT) : ''), $allowedOrigins)) {
+        header('Access-Control-Allow-Origin: ' . $origin);
+    }
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type');
     exit;
@@ -235,13 +239,15 @@ function saveRequest($pdo, $request) {
 
     if ($action === 'saveAnggota') {
         $id = safeString($data['id'] ?? '') ?: generateId('p');
+        $rawPin = safeString($data['pin'] ?? '1234');
+        $pinHash = password_hash($rawPin, PASSWORD_BCRYPT);
         $pdo->prepare("INSERT INTO anggota (id, nama, whatsapp, pin, kelompok_id, target_tabungan, tahapId, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE nama = VALUES(nama), whatsapp = VALUES(whatsapp), pin = VALUES(pin), kelompok_id = VALUES(kelompok_id), target_tabungan = VALUES(target_tabungan), tahapId = VALUES(tahapId), updatedAt = VALUES(updatedAt)")
             ->execute([
                 $id,
                 safeString($data['nama'] ?? $data['name'] ?? ''),
                 safeString($data['whatsapp'] ?? ''),
-                safeString($data['pin'] ?? '1234'),
+                $pinHash,
                 safeString($data['kelompok_id'] ?? $data['groupId'] ?? ''),
                 safeNumber($data['target_saving'] ?? $data['targetAmount'] ?? 3000000),
                 safeString($data['tahapId'] ?? getActiveTahapId(fetchAll($pdo, "SELECT id, nama, status, updatedAt FROM tahap ORDER BY updatedAt DESC"))),

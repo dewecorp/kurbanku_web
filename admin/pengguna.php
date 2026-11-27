@@ -18,7 +18,7 @@ include '../includes/topbar.php';
         <button class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition shadow-md shadow-emerald-500/10" onclick="openAddUser()"><i class="w-3.5 h-3.5" data-lucide="plus"></i> Tambah Pengguna</button>
       </div>
     </div>
-    <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0">
+    <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0 mobile-hide">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="text-slate-400 font-bold border-b border-slate-100 text-[11px] uppercase tracking-wider bg-slate-50/50">
@@ -34,6 +34,7 @@ include '../includes/topbar.php';
         <tbody class="divide-y divide-slate-100" id="user-table-body"></tbody>
       </table>
     </div>
+    <div class="mobile-cards" id="user-mobile-cards"></div>
   </div>
 </section>
 

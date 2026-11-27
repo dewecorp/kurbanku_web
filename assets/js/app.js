@@ -309,13 +309,19 @@
   }
 
   function emptyMsg(m) { return '<div class="col-span-full text-center text-xs text-slate-400 py-6">' + esc(m) + '</div>'; }
+  function isMobile() { return window.innerWidth < 768; }
 
   // ---------- render: tahap ----------
   function renderTahap() {
     var tb = el('tahap-table-body');
-    if (!tb) return;
-    if (!state.data.tahaps.length) { tb.innerHTML = emptyMsg('Belum ada tahap.'); return; }
-    tb.innerHTML = state.data.tahaps.map(function (t) {
+    var mc = el('tahap-mobile-cards');
+    if (!tb && !mc) return;
+    if (!state.data.tahaps.length) {
+      if (tb) tb.innerHTML = emptyMsg('Belum ada tahap.');
+      if (mc) mc.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada tahap.</p>';
+      return;
+    }
+    if (tb) tb.innerHTML = state.data.tahaps.map(function (t) {
       var active = t.id === state.currentTahapId;
       return '<tr class="hover:bg-slate-50/60">' +
         '<td class="p-4 pl-6 font-mono text-[11px] text-slate-400">' + esc(t.id) + '</td>' +
@@ -326,16 +332,31 @@
         '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteTahap\',\'' + esc(t.id) + '\',\'' + esc(t.nama) + '\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>' +
         '</div></td></tr>';
     }).join('');
+    if (mc) mc.innerHTML = state.data.tahaps.map(function (t) {
+      var active = t.id === state.currentTahapId;
+      return '<div class="mob-card">' +
+        '<div class="mob-card-row"><span class="mob-card-label">Nama</span><span class="mob-card-val">' + esc(t.nama) + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Status</span>' + (active ? '<span class="text-[10px] font-bold px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full">AKTIF</span>' : '<span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-500 rounded-full">Nonaktif</span>') + '</div>' +
+        '<div class="mob-card-actions">' +
+        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditTahap(\'' + esc(t.id) + '\')">Edit</button>' +
+        '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteTahap\',\'' + esc(t.id) + '\',\'' + esc(t.nama) + '\')">Hapus</button>' +
+        '</div></div>';
+    }).join('');
   }
 
   // ---------- render: kelompok ----------
   function renderGroups() {
     var tb = el('group-table-body');
-    if (!tb) return;
+    var mc = el('kelompok-mobile-cards');
     var ad = activeData();
     var groups = ad.groups;
-    if (!groups.length) { tb.innerHTML = emptyMsg('Belum ada kelompok pada tahap aktif.'); return; }
-    tb.innerHTML = groups.map(function (g) {
+    var empty = '<p class="text-xs text-slate-400 text-center py-4">Belum ada kelompok pada tahap aktif.</p>';
+    if (!groups.length) {
+      if (tb) tb.innerHTML = emptyMsg('Belum ada kelompok pada tahap aktif.');
+      if (mc) mc.innerHTML = empty;
+      return;
+    }
+    if (tb) tb.innerHTML = groups.map(function (g) {
       var count = ad.parts.filter(function (p) { return p.kelompok_id === g.id; }).length;
       return '<tr class="hover:bg-slate-50/60">' +
         '<td class="p-4 pl-6 font-semibold text-slate-800">' + esc(g.nama) + '</td>' +
@@ -347,17 +368,34 @@
         '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteKelompok\',\'' + esc(g.id) + '\',\'' + esc(g.nama) + '\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>' +
         '</div></td></tr>';
     }).join('');
+    if (mc) mc.innerHTML = groups.map(function (g) {
+      var count = ad.parts.filter(function (p) { return p.kelompok_id === g.id; }).length;
+      return '<div class="mob-card">' +
+        '<div class="mob-card-row"><span class="mob-card-label">Kelompok</span><span class="mob-card-val">' + esc(g.nama) + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Tipe</span><span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded-full">' + esc(g.tipe || '-') + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Target</span><span class="mob-card-val text-emerald-700">' + fmtMoney(g.target) + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Anggota</span><span class="mob-card-val">' + count + ' orang</span></div>' +
+        '<div class="mob-card-actions">' +
+        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditGroup(\'' + esc(g.id) + '\')">Edit</button>' +
+        '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteKelompok\',\'' + esc(g.id) + '\',\'' + esc(g.nama) + '\')">Hapus</button>' +
+        '</div></div>';
+    }).join('');
   }
 
   // ---------- render: anggota ----------
   function renderParticipants() {
     var tb = el('participant-table-body');
-    if (!tb) return;
+    var mc = el('anggota-mobile-cards');
     var ad = activeData();
     var q = (el('participant-search') && el('participant-search').value || '').toLowerCase();
     var list = ad.parts.filter(function (p) { return !q || (p.nama || '').toLowerCase().indexOf(q) >= 0; });
-    if (!list.length) { tb.innerHTML = emptyMsg('Belum ada anggota.'); return; }
-    tb.innerHTML = list.map(function (p, i) {
+    var empty = '<p class="text-xs text-slate-400 text-center py-4">Belum ada anggota.</p>';
+    if (!list.length) {
+      if (tb) tb.innerHTML = emptyMsg('Belum ada anggota.');
+      if (mc) mc.innerHTML = empty;
+      return;
+    }
+    if (tb) tb.innerHTML = list.map(function (p, i) {
       var g = ad.groups.find(function (x) { return x.id === p.kelompok_id; });
       return '<tr class="hover:bg-slate-50/60">' +
         '<td class="p-4 pl-6 text-center text-slate-400 font-mono text-[11px]">' + (i + 1) + '</td>' +
@@ -371,13 +409,25 @@
         '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteAnggota\',\'' + esc(p.id) + '\',\'' + esc(p.nama) + '\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>' +
         '</div></td></tr>';
     }).join('');
+    if (mc) mc.innerHTML = list.map(function (p) {
+      var g = ad.groups.find(function (x) { return x.id === p.kelompok_id; });
+      return '<div class="mob-card">' +
+        '<div class="mob-card-row"><span class="mob-card-label">Nama</span><span class="mob-card-val">' + esc(p.nama) + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">WA</span><span class="mob-card-val">' + esc(p.whatsapp || '-') + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Kelompok</span><span class="mob-card-val">' + (g ? esc(g.nama) : '-') + '</span></div>' +
+        '<div class="mob-card-row"><span class="mob-card-label">Target</span><span class="mob-card-val text-emerald-700">' + fmtMoney(p.target_saving) + '</span></div>' +
+        '<div class="mob-card-actions">' +
+        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditParticipant(\'' + esc(p.id) + '\')">Edit</button>' +
+        '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteAnggota\',\'' + esc(p.id) + '\',\'' + esc(p.nama) + '\')">Hapus</button>' +
+        '</div></div>';
+    }).join('');
   }
 
   // ---------- render: setoran ----------
   var depositPage = 1, depositSize = 10, depositFiltered = [];
   function renderDeposits() {
     var tb = el('deposit-table-body');
-    if (!tb) return;
+    var mc = el('deposit-mobile-cards');
     var isShohibul = !!(state.user && state.user.role === 'shohibul');
     var ad = activeData();
     var q = (el('deposit-search') && el('deposit-search').value || '').toLowerCase();
@@ -400,27 +450,55 @@
     if (depositPage > pages) depositPage = pages;
     var start = (depositPage - 1) * depositSize;
     var slice = list.slice(start, start + depositSize);
-    if (!slice.length) { tb.innerHTML = emptyMsg('Belum ada transaksi.'); }
-    else {
-      tb.innerHTML = slice.map(function (d, i) {
-        var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
-        var nameCell = isShohibul ? '' : '<td class="p-4 font-semibold text-slate-800">' + (p ? esc(p.nama) : '<span class="text-slate-300">-</span>') + '</td>';
-        return '<tr class="hover:bg-slate-50/60">' +
-          '<td class="p-4 pl-6 text-center text-slate-400 font-mono text-[11px]">' + (start + i + 1) + '</td>' +
-          '<td class="p-4 text-slate-600">' + fmtTanggalID(d.tanggal) + '</td>' +
-          nameCell +
-          '<td class="p-4 text-slate-600">Bulan ' + (d.bulan || '-') + '</td>' +
-          '<td class="p-4 font-bold text-emerald-700">' + fmtMoney(d.jumlah) + '</td>' +
-          '<td class="p-4 text-slate-600">' + esc(d.recorded_by || '-') + '</td>' +
-          '<td class="p-4 text-slate-500 text-xs">' + esc(d.catatan || '-') + '</td>' +
-          (isShohibul ? '' :
-          '<td class="p-4 pr-6 text-right"><div class="flex justify-end gap-1.5">' +
-          '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold" onclick="openEditDeposit(\'' + esc(d.id) + '\')"><i class="w-3.5 h-3.5" data-lucide="pencil"></i></button>' +
-          '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteSetoran\',\'' + esc(d.id) + '\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>' +
-          '</div></td>') +
-          '</tr>';
-      }).join('');
+
+    // Table (desktop)
+    if (tb) {
+      if (!slice.length) { tb.innerHTML = emptyMsg('Belum ada transaksi.'); }
+      else {
+        tb.innerHTML = slice.map(function (d, i) {
+          var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
+          var nameCell = isShohibul ? '' : '<td class="p-4 font-semibold text-slate-800">' + (p ? esc(p.nama) : '<span class="text-slate-300">-</span>') + '</td>';
+          return '<tr class="hover:bg-slate-50/60">' +
+            '<td class="p-4 pl-6 text-center text-slate-400 font-mono text-[11px]">' + (start + i + 1) + '</td>' +
+            '<td class="p-4 text-slate-600">' + fmtTanggalID(d.tanggal) + '</td>' +
+            nameCell +
+            '<td class="p-4 text-slate-600">Bulan ' + (d.bulan || '-') + '</td>' +
+            '<td class="p-4 font-bold text-emerald-700">' + fmtMoney(d.jumlah) + '</td>' +
+            '<td class="p-4 text-slate-600">' + esc(d.recorded_by || '-') + '</td>' +
+            '<td class="p-4 text-slate-500 text-xs">' + esc(d.catatan || '-') + '</td>' +
+            (isShohibul ? '' :
+            '<td class="p-4 pr-6 text-right"><div class="flex justify-end gap-1.5">' +
+            '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold" onclick="openEditDeposit(\'' + esc(d.id) + '\')"><i class="w-3.5 h-3.5" data-lucide="pencil"></i></button>' +
+            '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteSetoran\',\'' + esc(d.id) + '\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>' +
+            '</div></td>') +
+            '</tr>';
+        }).join('');
+      }
     }
+
+    // Cards (mobile)
+    if (mc) {
+      if (!slice.length) { mc.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada transaksi.</p>'; }
+      else {
+        mc.innerHTML = slice.map(function (d) {
+          var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
+          var nameRow = isShohibul ? '' : '<div class="mob-card-row"><span class="mob-card-label">Shohibul</span><span class="mob-card-val">' + (p ? esc(p.nama) : '-') + '</span></div>';
+          var actions = isShohibul ? '' :
+            '<div class="mob-card-actions">' +
+            '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditDeposit(\'' + esc(d.id) + '\')">Edit</button>' +
+            '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteSetoran\',\'' + esc(d.id) + '\')">Hapus</button>' +
+            '</div>';
+          return '<div class="mob-card">' +
+            nameRow +
+            '<div class="mob-card-row"><span class="mob-card-label">Tanggal</span><span class="mob-card-val">' + fmtTanggalID(d.tanggal) + '</span></div>' +
+            '<div class="mob-card-row"><span class="mob-card-label">Bulan</span><span class="mob-card-val">Bulan ' + (d.bulan || '-') + '</span></div>' +
+            '<div class="mob-card-row"><span class="mob-card-label">Jumlah</span><span class="mob-card-val text-emerald-700 font-bold">' + fmtMoney(d.jumlah) + '</span></div>' +
+            (d.catatan ? '<div class="mob-card-row"><span class="mob-card-label">Catatan</span><span style="color:#64748b;font-size:11px;">' + esc(d.catatan) + '</span></div>' : '') +
+            actions + '</div>';
+        }).join('');
+      }
+    }
+
     if (el('deposit-page-info')) el('deposit-page-info').textContent = 'Menampilkan ' + total + ' data';
     renderDepositPagination(pages);
   }
@@ -497,7 +575,7 @@
       });
       var c = months.map(function (m) {
         var v = paidMonths[m] || 0;
-        if (v > 0) return '<td class="p-2 bg-emerald-50/60 text-emerald-700 font-bold text-center text-[11px] whitespace-nowrap">' + Number(v).toLocaleString('id-ID') + '</td>';
+        if (v > 0) return '<td class="p-2 bg-emerald-50/60 text-emerald-600 font-bold text-center text-xs whitespace-nowrap"><i class="fa-solid fa-check"></i></td>';
         return '<td class="p-2 text-slate-200 text-center text-[11px]">-</td>';
       }).join('');
       return '<tr class="hover:bg-slate-50/40"><td class="p-3 pl-4 sticky left-0 bg-white text-left font-semibold text-slate-800 whitespace-nowrap">' + esc(p.nama) + '</td>' + c +
@@ -607,23 +685,7 @@
   }
 
   function renderFooter() {
-    var host = document.body;
-    if (!host) return;
-    var f = document.getElementById('app-footer-bar');
-    if (!f) {
-      f = document.createElement('footer');
-      f.id = 'app-footer-bar';
-      f.className = 'app-footer';
-      host.appendChild(f);
-    }
-    f.innerHTML =
-      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">' +
-      '<div style="display:flex;align-items:center;gap:10px;">' +
-      '<div style="width:32px;height:32px;border-radius:8px;background:#059669;display:flex;align-items:center;justify-content:center;color:#fff;"><i class="fa-solid fa-kaaba" style="font-size:13px;color:#fcd34d;"></i></div>' +
-      '<div><div style="font-size:12px;font-weight:700;color:#1e293b;line-height:1.2;">QurbanKu <span style="color:#d97706;">·</span> Sistem Tabungan Qurban Bersama</div>' +
-      '<div style="font-size:10px;color:#94a3b8;line-height:1.2;">Keluarga Besar H. Dimyati</div></div></div>' +
-      '<div class="app-footer-copy" style="font-size:10px;color:#94a3b8;text-align:right;line-height:1.4;">&copy; ' + new Date().getFullYear() + ' QurbanKu.<br>Dikembangkan untuk pengelolaan arisan tabungan qurban keluarga.</div>' +
-      '</div>';
+    // Footer dihapus — tidak ditampilkan
   }
 
   // ---------- settings ----------
@@ -748,12 +810,17 @@
 
   function renderUsers() {
     var tb = el('user-table-body');
-    if (!tb) return;
+    var mc = el('user-mobile-cards');
     var q = (el('user-search') && el('user-search').value || '').toLowerCase();
     var list = state.data.users.slice();
     if (q) list = list.filter(function (u) { return (u.nama || '').toLowerCase().indexOf(q) >= 0 || (u.username || '').toLowerCase().indexOf(q) >= 0; });
-    if (!list.length) { tb.innerHTML = emptyMsg('Belum ada pengguna.'); return; }
-    tb.innerHTML = list.map(function (u, i) {
+    var empty = '<p class="text-xs text-slate-400 text-center py-4">Belum ada pengguna.</p>';
+    if (!list.length) {
+      if (tb) tb.innerHTML = emptyMsg('Belum ada pengguna.');
+      if (mc) mc.innerHTML = empty;
+      return;
+    }
+    if (tb) tb.innerHTML = list.map(function (u, i) {
       var initial = (u.nama || '?').charAt(0).toUpperCase();
       var fotoHtml = u.foto
         ? '<img class="w-10 h-10 rounded-full object-cover" src="' + esc(u.foto) + '" alt=""/>'
@@ -770,6 +837,24 @@
         '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold" onclick="openEditUser(\'' + esc(u.id) + '\')"><i class="w-3.5 h-3.5" data-lucide="pencil"></i></button>' +
         (u.role === 'admin' ? '' : '<button class="px-2.5 py-1.5 text-xs rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold" onclick="confirmDelete(\'deleteUser\',\'' + esc(u.id) + '\',\'pengguna\')"><i class="w-3.5 h-3.5" data-lucide="trash-2"></i></button>') +
         '</div></td></tr>';
+    }).join('');
+    if (mc) mc.innerHTML = list.map(function (u) {
+      var initial = (u.nama || '?').charAt(0).toUpperCase();
+      var fotoHtml = u.foto
+        ? '<img style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:10px;" src="' + esc(u.foto) + '" alt=""/>'
+        : '<div style="width:36px;height:36px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;color:#065f46;font-weight:700;font-size:14px;margin-right:10px;flex-shrink:0;">' + initial + '</div>';
+      var roleLabel = u.role === 'admin'
+        ? '<span style="padding:2px 8px;background:#ede9fe;color:#6d28d9;font-size:10px;font-weight:700;border-radius:999px;">Admin</span>'
+        : '<span style="padding:2px 8px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:700;border-radius:999px;">Shohibul</span>';
+      return '<div class="mob-card">' +
+        '<div style="display:flex;align-items:center;margin-bottom:8px;">' + fotoHtml +
+        '<div><div style="font-weight:700;font-size:13px;color:#1e293b;">' + esc(u.nama) + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;font-family:monospace;">' + esc(u.username) + '</div></div>' +
+        '<div style="margin-left:auto;">' + roleLabel + '</div></div>' +
+        '<div class="mob-card-actions">' +
+        '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditUser(\'' + esc(u.id) + '\')">Edit</button>' +
+        (u.role === 'admin' ? '<button style="background:#f1f5f9;color:#94a3b8;" disabled>Hapus</button>' : '<button style="background:#fef2f2;color:#dc2626;" onclick="confirmDelete(\'deleteUser\',\'' + esc(u.id) + '\',\'pengguna\')">Hapus</button>') +
+        '</div></div>';
     }).join('');
   }
   window.resetUserPagination = renderUsers;

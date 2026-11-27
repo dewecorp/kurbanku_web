@@ -21,7 +21,7 @@ include '../includes/topbar.php';
         <select class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 min-w-[160px]" id="deposit-stage-filter" onchange="changeStageFilter(this.value)"></select>
       </div>
     </div>
-    <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0">
+    <div class="overflow-x-auto custom-scrollbar -mx-6 sm:mx-0 mobile-hide">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="text-slate-400 font-bold border-b border-slate-100 text-[11px] uppercase tracking-wider bg-slate-50/50">
@@ -31,6 +31,7 @@ include '../includes/topbar.php';
         <tbody class="divide-y divide-slate-100" id="deposit-table-body"></tbody>
       </table>
     </div>
+    <div class="mobile-cards" id="deposit-mobile-cards"></div>
     <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4">
       <div class="flex items-center gap-2 text-xs text-slate-500">
         <span class="font-semibold">Tampilkan</span>

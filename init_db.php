@@ -48,6 +48,13 @@ try {
         nilai TEXT
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS rate_limit (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        ip VARCHAR(45) NOT NULL,
+        timestamp BIGINT NOT NULL,
+        INDEX (ip, timestamp)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
     // Seed data default
     $count = $pdo->query("SELECT COUNT(*) FROM tahap")->fetchColumn();
     if ($count == 0) {
