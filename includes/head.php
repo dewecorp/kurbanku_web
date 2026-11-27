@@ -32,8 +32,31 @@
       background-color: #f8fafc;
     }
     #qurbanku-app-root { display: block; min-height: 100vh; }
-    #qurbanku-app-root > aside { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; overflow-y: auto; z-index: 40; }
-    #qurbanku-app-root > main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+    #qurbanku-app-root > aside {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 240px;
+      overflow-y: auto;
+      z-index: 40;
+    }
+    #qurbanku-app-root > main {
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .desktop-topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 30 !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    }
 
     /* Hapus semua footer */
     .app-footer, #app-footer-bar, footer { display: none !important; }

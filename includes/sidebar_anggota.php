@@ -1,28 +1,41 @@
 <!-- DESKTOP SIDEBAR ONLY (lg:flex, hidden on mobile) -->
-<aside class="hidden lg:flex fixed inset-y-0 left-0 w-60 bg-emerald-950 text-white flex-col shrink-0 shadow-xl z-40 no-print overflow-y-auto custom-scrollbar" id="app-sidebar">
-  <div class="p-5 border-b border-emerald-900/60 flex items-center justify-between shrink-0">
-    <div class="flex items-center gap-3">
-      <div class="bg-emerald-800 p-2.5 rounded-xl flex items-center justify-center text-amber-300 shadow-md">
-        <i class="fa-solid fa-kaaba text-lg"></i>
-      </div>
-      <div>
-        <h1 class="font-bold text-base leading-tight tracking-wide">Qurban<span class="text-amber-300">Ku</span></h1>
-        <span class="text-[10px] text-emerald-400 font-medium uppercase tracking-wider">Shohibul Portal</span>
+<aside class="hidden lg:flex fixed inset-y-0 left-0 w-60 bg-emerald-950 text-white flex-col justify-between shrink-0 shadow-xl z-40 no-print" id="app-sidebar">
+  
+  <!-- Header Logo & Menu Shohibul -->
+  <div class="flex-1 flex flex-col min-h-0 overflow-y-auto custom-scrollbar">
+    <div class="p-5 border-b border-emerald-900/60 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-800 p-2.5 rounded-xl flex items-center justify-center text-amber-300 shadow-md">
+          <i class="fa-solid fa-kaaba text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight tracking-wide">Qurban<span class="text-amber-300">Ku</span></h1>
+          <span class="text-[10px] text-emerald-400 font-medium uppercase tracking-wider">Shohibul Portal</span>
+        </div>
       </div>
     </div>
+    <nav class="p-3.5 flex flex-col gap-1.5 flex-1">
+      <?php
+      $current = basename($_SERVER['PHP_SELF']);
+      function navItemAnggota($href, $icon, $label, $isCurrent) {
+        $active = $isCurrent ? 'bg-emerald-800 text-white shadow-xs font-bold' : 'text-emerald-100/90 hover:bg-emerald-900/60 hover:text-white font-medium';
+        return "<a href=\"$href\" class=\"flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition $active w-full\"><i class=\"w-4 h-4 shrink-0\" data-lucide=\"$icon\"></i><span>$label</span></a>";
+      }
+      echo navItemAnggota('dashboard.php', 'layout-dashboard', 'Dashboard Anggota', $current === 'dashboard.php');
+      echo navItemAnggota('rekap.php', 'table-properties', 'Rekap Setoran Saya', $current === 'rekap.php');
+      echo navItemAnggota('riwayat.php', 'receipt-text', 'Riwayat Setoran', $current === 'riwayat.php');
+      ?>
+    </nav>
   </div>
-  <nav class="flex-1 p-3.5 flex flex-col gap-1">
-    <?php
-    $current = basename($_SERVER['PHP_SELF']);
-    function navItemAnggota($href, $icon, $label, $isCurrent) {
-      $active = $isCurrent ? 'bg-emerald-800 text-white shadow-xs' : 'text-emerald-100 hover:bg-emerald-900/50';
-      return "<a href=\"$href\" class=\"flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition $active w-full\"><i class=\"w-4 h-4 shrink-0\" data-lucide=\"$icon\"></i><span>$label</span></a>";
-    }
-    echo navItemAnggota('dashboard.php', 'layout-dashboard', 'Dashboard Anggota', $current === 'dashboard.php');
-    echo navItemAnggota('rekap.php', 'table-properties', 'Rekap Setoran Saya', $current === 'rekap.php');
-    echo navItemAnggota('riwayat.php', 'receipt-text', 'Riwayat Setoran', $current === 'riwayat.php');
-    ?>
-  </nav>
+
+  <!-- Menu Bawah: Tombol Keluar -->
+  <div class="p-3.5 border-t border-emerald-900/60 flex flex-col gap-1.5 shrink-0">
+    <button type="button" onclick="confirmLogout()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-950/40 hover:text-rose-200 transition w-full text-left">
+      <i class="w-4 h-4 shrink-0" data-lucide="log-out"></i>
+      <span>Keluar</span>
+    </button>
+  </div>
+
 </aside>
 
 <!-- ======================================================= -->

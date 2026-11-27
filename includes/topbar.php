@@ -6,7 +6,7 @@ $userName = $_SESSION['user']['data']['nama'] ?? ($_SESSION['user']['nama'] ?? '
 $userInitial = strtoupper(mb_substr($userName, 0, 1));
 ?>
 <!-- MAIN CONTENT AREA -->
-<main class="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scrollbar relative">
+<main class="flex-1 flex flex-col min-w-0 relative">
 
   <!-- ========================================== -->
   <!-- 1. DESKTOP TOPBAR (lg:flex, hidden on mobile) -->
