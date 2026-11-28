@@ -21,8 +21,9 @@
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=<?= filemtime(__DIR__ . '/../assets/favicon.svg') ?>"/>
   <script src="../assets/css/tailwind.js?v=<?= filemtime(__DIR__ . '/../assets/css/tailwind.js') ?>"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link href="../assets/fontawesome/css/all.min.css?v=<?= filemtime(__DIR__ . '/../assets/fontawesome/css/all.min.css') ?>" rel="stylesheet"/>
-  <script src="../assets/js/vendor/lucide.js?v=<?= filemtime(__DIR__ . '/../assets/js/vendor/lucide.js') ?>"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>window.lucide || document.write('<script src="../assets/js/vendor/lucide.js"><\/script>')</script>
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {

@@ -677,20 +677,6 @@
     var body = el('rekap-table-body');
     if (!body) return;
     if (!parts.length) { body.innerHTML = '<tr><td colspan="14" class="p-6 text-center text-xs text-slate-400">Belum ada anggota.</td></tr>'; return; }
-    body.innerHTML = parts.map(function (p) {
-      var paidMonths = {}; var total = 0;
-      deps.filter(function (d) { return d.anggota_id === p.id; }).forEach(function (d) {
-        var b = Number(d.bulan) || 0; if (b >= 1 && b <= 12) paidMonths[b] = (paidMonths[b] || 0) + (Number(d.jumlah) || 0);
-        total += (Number(d.jumlah) || 0);
-      });
-      var cells = months.map(function (m) {
-        var v = paidMonths[m] || 0;
-        if (v > 0) return '<td class="p-2 bg-emerald-50/60 text-emerald-700 font-bold text-center text-[11px] whitespace-nowrap">' + Number(v).toLocaleString('id-ID') + '</td>';
-        return '<td class="p-2 text-slate-200 text-center text-[11px]">-</td>';
-      }).join('');
-      return '<tr class="hover:bg-slate-50/40"><td class="p-3 pl-4 sticky left-0 bg-white text-left font-semibold text-slate-800 whitespace-nowrap">' + esc(p.nama) + '</td>' + cells +
-        '<td class="p-3 pr-4 font-bold text-slate-700 text-right">' + Number(total).toLocaleString('id-ID') + '</td></tr>';
-    }).join('');
     var totalRow = '<tr class="bg-slate-100 font-bold text-slate-800"><td class="p-2 pl-4 sticky left-0 bg-slate-100 text-left whitespace-nowrap">TOTAL KESELURUHAN</td>';
     months.forEach(function (m) {
       var sum = 0;
@@ -707,7 +693,7 @@
       });
       var c = months.map(function (m) {
         var v = paidMonths[m] || 0;
-        if (v > 0) return '<td class="p-2 bg-emerald-50/60 text-emerald-600 font-bold text-center text-xs whitespace-nowrap"><i class="fa-solid fa-check"></i></td>';
+        if (v > 0) return '<td class="p-2 bg-emerald-50/60 text-emerald-600 font-bold text-center text-xs whitespace-nowrap"><svg class="w-4 h-4 mx-auto inline-block stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></td>';
         return '<td class="p-2 text-slate-200 text-center text-[11px]">-</td>';
       }).join('');
       return '<tr class="hover:bg-slate-50/40"><td class="p-3 pl-4 sticky left-0 bg-white text-left font-semibold text-slate-800 whitespace-nowrap">' + esc(p.nama) + '</td>' + c +
