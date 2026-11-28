@@ -1042,12 +1042,17 @@
     if (!sel) return;
     var parts = state.data.participants.slice();
     var editId = el('edit-user-id').value;
-    var editUsername = editId ? (state.data.users.find(function (u) { return u.id === editId; }) || {}).username : '';
+    var editUser = editId ? state.data.users.find(function (u) { return String(u.id) === String(editId); }) : null;
+    var editUsername = editUser ? editUser.username : '';
     var usedIds = {};
-    state.data.users.forEach(function (u) { if (u.id !== editId && u.role === 'shohibul') usedIds[u.username] = true; });
+    state.data.users.forEach(function (u) {
+      if (String(u.id) !== String(editId) && u.role === 'shohibul') {
+        usedIds[u.username] = true;
+      }
+    });
     sel.innerHTML = '<option value="">-- Pilih Anggota --</option>';
     parts.forEach(function (p) {
-      var selected = String(p.id) === String(editUsername) ? ' selected' : '';
+      var selected = (editUser && (editUser.nama === p.nama || String(p.id) === String(editUsername))) ? ' selected' : '';
       var disabled = usedIds[p.id] ? ' disabled' : '';
       sel.innerHTML += '<option value="' + esc(p.id) + '"' + selected + disabled + '>' + esc(p.nama) + '</option>';
     });
@@ -1056,10 +1061,14 @@
   function onUserAnggotaChange() {
     var sel = el('user-anggota-select');
     var id = sel.value;
-    if (!id) { el('user-username').value = ''; return; }
+    if (!id) return;
     var p = state.data.participants.find(function (x) { return x.id === id; });
     if (p) {
-      el('user-username').value = p.id;
+      if (el('user-nama')) el('user-nama').value = p.nama;
+      var curUser = el('user-username').value.trim();
+      if (!curUser || curUser.startsWith('p-')) {
+        el('user-username').value = p.whatsapp ? p.whatsapp.replace(/[^0-9]/g, '') : p.id;
+      }
     }
   }
   window.onUserAnggotaChange = onUserAnggotaChange;
@@ -1086,7 +1095,7 @@
   };
 
   window.openEditUser = function (id) {
-    var u = state.data.users.find(function (x) { return x.id === id; }); if (!u) return;
+    var u = state.data.users.find(function (x) { return String(x.id) === String(id); }); if (!u) return;
     el('user-modal-title').textContent = 'Edit Pengguna';
     el('edit-user-id').value = u.id;
     el('user-nama').value = u.nama || '';
@@ -1100,6 +1109,7 @@
     var initial = (u.nama || '?').charAt(0).toUpperCase();
     el('user-avatar-preview').innerHTML = u.foto ? '<img class="w-full h-full rounded-full object-cover" src="' + esc(u.foto) + '" alt=""/>' : initial;
     onUserRoleChange();
+    el('user-username').value = u.username || '';
     openModal('user-modal');
   };
 
@@ -1112,9 +1122,14 @@
     var nama = role === 'shohibul' ? (function () {
       var sel = el('user-anggota-select');
       var p = state.data.participants.find(function (x) { return x.id === sel.value; });
-      return p ? p.nama : '';
+      return p ? p.nama : (el('user-nama').value || '');
     })() : el('user-nama').value;
-    var username = role === 'shohibul' ? el('user-anggota-select').value : el('user-username').value;
+    var username = el('user-username').value.trim();
+    if (!username && role === 'shohibul') {
+      var sel = el('user-anggota-select');
+      var p = state.data.participants.find(function (x) { return x.id === sel.value; });
+      username = p ? (p.whatsapp || p.id) : el('user-anggota-select').value;
+    }
 
     function doSave(fotoPath) {
       var password = el('user-password').value;

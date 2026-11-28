@@ -288,7 +288,11 @@ function saveRequest($pdo, $request) {
 
     // User management
     if ($action === 'saveUser') {
-        $id = safeString($data['id'] ?? '') ?: ('u-' . generateId('usr'));
+        $id = safeString($data['id'] ?? '');
+        $isNew = empty($id);
+        if ($isNew) {
+            $id = 'u-' . generateId('usr');
+        }
         $nama = safeString($data['nama'] ?? '');
         $username = safeString($data['username'] ?? '');
         $role = safeString($data['role'] ?? 'shohibul');
@@ -302,23 +306,33 @@ function saveRequest($pdo, $request) {
         $check = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = ? AND id != ?");
         $check->execute([$username, $id]);
         if ($check->fetchColumn() > 0) {
-            jsonResponse(['status' => 'error', 'message' => 'Username sudah digunakan.']);
+            jsonResponse(['status' => 'error', 'message' => 'Username sudah digunakan oleh akun lain.']);
         }
 
-        if (empty($password)) {
-            $pdo->prepare("UPDATE users SET nama = ?, username = ?, role = ?, foto = ?, updated_at = ? WHERE id = ?")
-                ->execute([$nama, $username, $role, $foto, $tNow, $id]);
-        } else {
-            $hash = password_hash($password, PASSWORD_BCRYPT);
-            $checkId = $pdo->prepare("SELECT COUNT(*) FROM users WHERE id = ?");
-            $checkId->execute([$id]);
-            if ($checkId->fetchColumn() > 0) {
+        $checkId = $pdo->prepare("SELECT COUNT(*) FROM users WHERE id = ?");
+        $checkId->execute([$id]);
+        $exists = ($checkId->fetchColumn() > 0);
+
+        if ($exists) {
+            if (empty($password)) {
+                $pdo->prepare("UPDATE users SET nama = ?, username = ?, role = ?, foto = ?, updated_at = ? WHERE id = ?")
+                    ->execute([$nama, $username, $role, $foto, $tNow, $id]);
+            } else {
+                $hash = password_hash($password, PASSWORD_BCRYPT);
                 $pdo->prepare("UPDATE users SET nama = ?, username = ?, password = ?, role = ?, foto = ?, updated_at = ? WHERE id = ?")
                     ->execute([$nama, $username, $hash, $role, $foto, $tNow, $id]);
-            } else {
-                $pdo->prepare("INSERT INTO users (id, nama, username, password, role, foto, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-                    ->execute([$id, $nama, $username, $hash, $role, $foto, $tNow, $tNow]);
             }
+        } else {
+            if (empty($password)) {
+                $password = '123456';
+            }
+            $hash = password_hash($password, PASSWORD_BCRYPT);
+            $pdo->prepare("INSERT INTO users (id, nama, username, password, role, foto, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                ->execute([$id, $nama, $username, $hash, $role, $foto, $tNow, $tNow]);
+        }
+
+        if (!empty($_SESSION['user']['data']['id']) && (string)$_SESSION['user']['data']['id'] === (string)$id) {
+            $_SESSION['user']['data']['nama'] = $nama;
         }
     }
 
