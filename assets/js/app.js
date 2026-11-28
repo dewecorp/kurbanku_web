@@ -1085,6 +1085,8 @@
     el('user-modal-title').textContent = 'Tambah Pengguna';
     el('edit-user-id').value = '';
     el('user-form').reset();
+    var btn = el('user-form') ? el('user-form').querySelector('button[type=submit]') : null;
+    if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
     el('user-password').required = true;
     el('user-password').placeholder = 'Password minimal 6 karakter';
     el('user-avatar-preview').textContent = '?';
@@ -1098,6 +1100,8 @@
     var u = state.data.users.find(function (x) { return String(x.id) === String(id); }); if (!u) return;
     el('user-modal-title').textContent = 'Edit Pengguna';
     el('edit-user-id').value = u.id;
+    var btn = el('user-form') ? el('user-form').querySelector('button[type=submit]') : null;
+    if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
     el('user-nama').value = u.nama || '';
     el('user-username').value = u.username || '';
     el('user-role').value = u.role || 'shohibul';
@@ -1144,8 +1148,13 @@
           password: password || undefined
         }
       }).then(function () {
-        closeModal('user-modal'); toast('Tersimpan', 'success'); return loadData();
-      }).then(renderCurrentPage).catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+        closeModal('user-modal');
+        toast('Tersimpan', 'success');
+        setTimeout(function () {
+          window.location.reload();
+        }, 500);
+      }).catch(function (e) {
         toast(e.message, 'error');
         if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
       });
