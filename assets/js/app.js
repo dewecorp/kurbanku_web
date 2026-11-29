@@ -549,17 +549,17 @@
     var tb = el('deposit-table-body');
     var mc = el('deposit-mobile-cards');
     var isShohibul = !!(state.user && state.user.role === 'shohibul');
-    var ad = activeData();
+    var parts = state.data.participants.slice();
     var q = (el('deposit-search') && el('deposit-search').value || '').toLowerCase();
-    var stage = (el('deposit-stage-filter') && el('deposit-stage-filter').value) || '';
-    var list = ad.deps.slice();
+    var stage = el('deposit-stage-filter') ? el('deposit-stage-filter').value : state.currentTahapId;
+    var list = state.data.deposits.slice();
+    if (stage) list = list.filter(function (d) { return d.tahapId === stage; });
     if (state.user && state.user.role === 'shohibul' && state.user.participantId != null) {
       list = list.filter(function (d) { return String(d.anggota_id) === String(state.user.participantId); });
     }
-    if (stage) list = list.filter(function (d) { return d.tahapId === stage; });
     if (q) {
       list = list.filter(function (d) {
-        var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
+        var p = parts.find(function (x) { return x.id === d.anggota_id; });
         return (p && (p.nama || '').toLowerCase().indexOf(q) >= 0) || (d.catatan || '').toLowerCase().indexOf(q) >= 0;
       });
     }
@@ -576,7 +576,7 @@
       if (!slice.length) { tb.innerHTML = emptyMsg('Belum ada transaksi.'); }
       else {
         tb.innerHTML = slice.map(function (d, i) {
-          var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
+          var p = parts.find(function (x) { return x.id === d.anggota_id; });
           var nameCell = isShohibul ? '' : '<td class="p-4 font-semibold text-slate-800">' + (p ? esc(p.nama) : '<span class="text-slate-300">-</span>') + '</td>';
           return '<tr class="hover:bg-slate-50/60">' +
             '<td class="p-4 pl-6 text-center text-slate-400 font-mono text-[11px]">' + (start + i + 1) + '</td>' +
@@ -601,7 +601,7 @@
       if (!slice.length) { mc.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi.</p>'; }
       else {
         mc.innerHTML = slice.map(function (d) {
-          var p = ad.parts.find(function (x) { return x.id === d.anggota_id; });
+          var p = parts.find(function (x) { return x.id === d.anggota_id; });
           var actions = isShohibul ? '' :
             '<div class="mob-card-actions">' +
             '<button style="background:#ecfdf5;color:#065f46;" onclick="openEditDeposit(\'' + esc(d.id) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
@@ -650,11 +650,18 @@
 
   // ---------- render: rekap matrix ----------
   function buildRekapRows(forParticipantId) {
-    var ad = activeData();
-    var parts = forParticipantId ? ad.parts.filter(function (p) { return String(p.id) === String(forParticipantId); }) : ad.parts;
+    var stageFilter = el('rekap-stage-filter') ? el('rekap-stage-filter').value : state.currentTahapId;
+    var parts = state.data.participants.slice();
+    if (forParticipantId) {
+      parts = parts.filter(function (p) { return String(p.id) === String(forParticipantId); });
+    }
     var validIds = {};
-    ad.parts.forEach(function (p) { validIds[String(p.id)] = true; });
-    var deps = ad.deps.filter(function (d) { return validIds[String(d.anggota_id)]; });
+    parts.forEach(function (p) { validIds[String(p.id)] = true; });
+    var deps = state.data.deposits.filter(function (d) {
+      var matchPart = validIds[String(d.anggota_id)];
+      var matchStage = !stageFilter || d.tahapId === stageFilter;
+      return matchPart && matchStage;
+    });
     if (forParticipantId) deps = deps.filter(function (d) { return String(d.anggota_id) === String(forParticipantId); });
     var months = [];
     for (var m = 1; m <= 12; m++) months.push(m);
@@ -707,13 +714,25 @@
       var sel = el(id);
       if (!sel) return;
       var cur = sel.value;
-      sel.innerHTML = '<option value="">Semua Tahap</option>' + state.data.tahaps.map(function (t) {
-        return '<option value="' + esc(t.id) + '"' + (t.id === state.currentTahapId ? ' selected' : '') + '>' + esc(t.nama) + '</option>';
-      }).join('');
+      if (!sel.dataset.filled) {
+        sel.innerHTML = '<option value="">Semua Tahap</option>' + state.data.tahaps.map(function (t) {
+          return '<option value="' + esc(t.id) + '"' + (t.id === state.currentTahapId ? ' selected' : '') + '>' + esc(t.nama) + '</option>';
+        }).join('');
+        sel.dataset.filled = 'true';
+      }
       if (cur) sel.value = cur;
     });
   }
-  window.changeStageFilter = function () { renderCurrentPage(); };
+  window.changeStageFilter = function (val) {
+    if (val !== undefined && val !== null) {
+      var selD = el('deposit-stage-filter');
+      var selR = el('rekap-stage-filter');
+      if (selD) selD.value = val;
+      if (selR) selR.value = val;
+    }
+    depositPage = 1;
+    renderCurrentPage();
+  };
 
   // ---------- modals populate ----------
   function fillGroupSelect() {
@@ -1236,17 +1255,21 @@
   window.exportRekapExcel = function () { window.print(); };
 
   window.printRekapReport = function () {
-    var ad = activeData();
+    var stageFilter = el('rekap-stage-filter') ? el('rekap-stage-filter').value : state.currentTahapId;
     var months = []; for (var m = 1; m <= 12; m++) months.push(m);
-    var tahap = state.data.tahaps.filter(function (t) { return String(t.id) === String(state.currentTahapId); })[0];
+    var tahap = state.data.tahaps.filter(function (t) { return String(t.id) === String(stageFilter); })[0];
     var tahapName = tahap ? tahap.nama : 'Semua Tahap';
     var s = state.data.settings || {};
     var ketua = s.ketuaName || '';
     var bendahara = s.bendaharaName || '';
-    var parts = ad.parts;
+    var parts = state.data.participants.slice();
     var validIds = {};
-    ad.parts.forEach(function (p) { validIds[String(p.id)] = true; });
-    var deps = ad.deps.filter(function (d) { return validIds[String(d.anggota_id)]; });
+    parts.forEach(function (p) { validIds[String(p.id)] = true; });
+    var deps = state.data.deposits.filter(function (d) {
+      var matchPart = validIds[String(d.anggota_id)];
+      var matchStage = !stageFilter || d.tahapId === stageFilter;
+      return matchPart && matchStage;
+    });
     var monthDates = {};
     deps.forEach(function (d) {
       var b = Number(d.bulan) || 0;
