@@ -964,9 +964,44 @@
   window.handleDepositSubmit = function (e) {
     e.preventDefault();
     var id = el('edit-deposit-id').value;
-    save({ action: 'saveSetoran', data: { id: id, anggota_id: el('deposit-participant').value, tanggal: el('deposit-date').value, jumlah: Number(String(el('deposit-amount').value).replace(/[^\d]/g, '')) || 0, bulan: Number(el('deposit-bulan').value) || 1, recorded_by: el('deposit-recorded').value, catatan: el('deposit-note').value, tahapId: state.currentTahapId } })
-      .then(function () { closeModal('setoran-modal'); toast('Tersimpan', 'success'); return loadData(); })
-      .then(renderCurrentPage).catch(function (e) { toast(e.message, 'error'); });
+    var anggotaId = el('deposit-participant').value;
+    var bulan = Number(el('deposit-bulan').value) || 1;
+    var currentTahap = state.currentTahapId;
+
+    if (!anggotaId) {
+      toast('Pilih anggota shohibul terlebih dahulu', 'error');
+      return;
+    }
+
+    // Validasi duplikat di sisi klien
+    var exists = state.data.deposits.some(function (d) {
+      if (String(d.id) === String(id)) return false;
+      var matchAnggota = String(d.anggota_id) === String(anggotaId);
+      var matchBulan = Number(d.bulan) === bulan;
+      var matchTahap = !currentTahap || !d.tahapId || d.tahapId === currentTahap;
+      return matchAnggota && matchBulan && matchTahap;
+    });
+
+    if (exists) {
+      toast('Setoran untuk anggota ini pada Bulan ke-' + bulan + ' sudah ada! Data tidak boleh ganda.', 'error');
+      return;
+    }
+
+    var btn = e.target.querySelector('button[type=submit]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+    save({ action: 'saveSetoran', data: { id: id, anggota_id: anggotaId, tanggal: el('deposit-date').value, jumlah: Number(String(el('deposit-amount').value).replace(/[^\d]/g, '')) || 0, bulan: bulan, recorded_by: el('deposit-recorded').value, catatan: el('deposit-note').value, tahapId: currentTahap } })
+      .then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+        closeModal('setoran-modal');
+        toast('Tersimpan', 'success');
+        return loadData();
+      })
+      .then(renderCurrentPage)
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; }
+        toast(e.message, 'error');
+      });
   };
 
   window.formatMoneyInput = function (inp) {

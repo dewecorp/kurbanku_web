@@ -257,17 +257,38 @@ function saveRequest($pdo, $request) {
 
     if ($action === 'saveSetoran') {
         $id = safeString($data['id'] ?? '') ?: generateId('d');
+        $anggotaId = safeString($data['anggota_id'] ?? $data['participantId'] ?? '');
+        $bulan = safeNumber($data['bulan'] ?? 1);
+        $tahapId = safeString($data['tahapId'] ?? getActiveTahapId(fetchAll($pdo, "SELECT id, nama, status, updatedAt FROM tahap ORDER BY updatedAt DESC")));
+
+        if (empty($anggotaId)) {
+            jsonResponse(['status' => 'error', 'message' => 'Anggota shohibul wajib dipilih.']);
+        }
+
+        // Validasi duplikasi: anggota dan bulan ke tidak boleh ganda pada tahap yang sama
+        $dupQuery = "SELECT COUNT(*) FROM setoran WHERE anggota_id = ? AND bulan = ? AND id != ?";
+        $dupParams = [$anggotaId, $bulan, $id];
+        if (!empty($tahapId)) {
+            $dupQuery .= " AND tahapId = ?";
+            $dupParams[] = $tahapId;
+        }
+        $checkDup = $pdo->prepare($dupQuery);
+        $checkDup->execute($dupParams);
+        if ($checkDup->fetchColumn() > 0) {
+            jsonResponse(['status' => 'error', 'message' => 'Setoran untuk anggota ini pada Bulan ke-' . $bulan . ' sudah ada. Data tidak boleh ganda.']);
+        }
+
         $pdo->prepare("INSERT INTO setoran (id, tanggal, anggota_id, jumlah, bulan, recorded_by, catatan, tahapId, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE tanggal = VALUES(tanggal), anggota_id = VALUES(anggota_id), jumlah = VALUES(jumlah), bulan = VALUES(bulan), recorded_by = VALUES(recorded_by), catatan = VALUES(catatan), tahapId = VALUES(tahapId), updatedAt = VALUES(updatedAt)")
             ->execute([
                 $id,
                 safeString($data['tanggal'] ?? $data['date'] ?? ''),
-                safeString($data['anggota_id'] ?? $data['participantId'] ?? ''),
+                $anggotaId,
                 safeNumber($data['jumlah'] ?? $data['amount'] ?? 0),
-                safeNumber($data['bulan'] ?? 1),
+                $bulan,
                 safeString($data['recorded_by'] ?? $data['recordedBy'] ?? ''),
                 safeString($data['catatan'] ?? $data['note'] ?? ''),
-                safeString($data['tahapId'] ?? getActiveTahapId(fetchAll($pdo, "SELECT id, nama, status, updatedAt FROM tahap ORDER BY updatedAt DESC"))),
+                $tahapId,
                 $tNow,
             ]);
     }
