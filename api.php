@@ -77,8 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         jsonResponse(['status' => 'success', 'message' => 'Tes tulis sukses!']);
     }
 
-    saveRequest($pdo, $input);
-    jsonResponse(buildResponse($pdo));
+    try {
+        saveRequest($pdo, $input);
+        jsonResponse(buildResponse($pdo));
+    } catch (Throwable $e) {
+        http_response_code(400);
+        jsonResponse(['status' => 'error', 'message' => $e->getMessage()]);
+    }
 }
 
 jsonResponse(['status' => 'error', 'message' => 'Metode request tidak didukung.']);
@@ -240,19 +245,30 @@ function saveRequest($pdo, $request) {
     if ($action === 'saveAnggota') {
         $id = safeString($data['id'] ?? '') ?: generateId('p');
         $rawPin = safeString($data['pin'] ?? '1234');
-        $pinHash = password_hash($rawPin, PASSWORD_BCRYPT);
+        if ($rawPin === '') $rawPin = '1234';
+        if (strlen($rawPin) > 10) $rawPin = substr($rawPin, 0, 10);
+        $nama = safeString($data['nama'] ?? $data['name'] ?? '');
+        $whatsapp = safeString($data['whatsapp'] ?? '');
+        $kelompokId = safeString($data['kelompok_id'] ?? $data['groupId'] ?? '');
+        $targetSaving = safeNumber($data['target_saving'] ?? $data['targetAmount'] ?? 3000000);
+        $tahapId = safeString($data['tahapId'] ?? getActiveTahapId(fetchAll($pdo, "SELECT id, nama, status, updatedAt FROM tahap ORDER BY updatedAt DESC")));
+
         $pdo->prepare("INSERT INTO anggota (id, nama, whatsapp, pin, kelompok_id, target_tabungan, tahapId, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE nama = VALUES(nama), whatsapp = VALUES(whatsapp), pin = VALUES(pin), kelompok_id = VALUES(kelompok_id), target_tabungan = VALUES(target_tabungan), tahapId = VALUES(tahapId), updatedAt = VALUES(updatedAt)")
             ->execute([
                 $id,
-                safeString($data['nama'] ?? $data['name'] ?? ''),
-                safeString($data['whatsapp'] ?? ''),
-                $pinHash,
-                safeString($data['kelompok_id'] ?? $data['groupId'] ?? ''),
-                safeNumber($data['target_saving'] ?? $data['targetAmount'] ?? 3000000),
-                safeString($data['tahapId'] ?? getActiveTahapId(fetchAll($pdo, "SELECT id, nama, status, updatedAt FROM tahap ORDER BY updatedAt DESC"))),
+                $nama,
+                $whatsapp,
+                $rawPin,
+                $kelompokId,
+                $targetSaving,
+                $tahapId,
                 $tNow,
             ]);
+
+        // Sinkronkan nama di tabel users jika anggota ini punya akun
+        $pdo->prepare("UPDATE users SET nama = ?, updated_at = ? WHERE username = ? OR id = ?")
+            ->execute([$nama, $tNow, $id, 'u-' . $id]);
     }
 
     if ($action === 'saveSetoran') {

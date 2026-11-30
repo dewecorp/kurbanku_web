@@ -909,22 +909,59 @@
       .then(renderCurrentPage).catch(function (e) { toast(e.message, 'error'); });
   };
 
-  window.openAddParticipant = function () { el('anggota-modal-title').textContent = 'Tambah Anggota'; el('edit-participant-id').value = ''; el('participant-form').reset(); fillGroupSelect(); openModal('anggota-modal'); };
+  window.openAddParticipant = function () {
+    el('anggota-modal-title').textContent = 'Tambah Anggota';
+    el('edit-participant-id').value = '';
+    el('participant-form').reset();
+    var btn = el('participant-form') ? el('participant-form').querySelector('button[type=submit]') : null;
+    if (btn) { btn.disabled = false; btn.textContent = 'Simpan Anggota'; }
+    fillGroupSelect();
+    openModal('anggota-modal');
+  };
   window.openEditParticipant = function (id) {
     var p = state.data.participants.find(function (x) { return x.id === id; }); if (!p) return;
-    el('anggota-modal-title').textContent = 'Edit Anggota'; el('edit-participant-id').value = p.id;
+    el('anggota-modal-title').textContent = 'Edit Anggota';
+    el('edit-participant-id').value = p.id;
+    var btn = el('participant-form') ? el('participant-form').querySelector('button[type=submit]') : null;
+    if (btn) { btn.disabled = false; btn.textContent = 'Simpan Anggota'; }
     fillGroupSelect();
-    el('participant-name').value = p.nama; el('participant-whatsapp').value = p.whatsapp || '';
-    el('participant-pin').value = p.pin || ''; el('participant-group').value = p.kelompok_id || '';
+    el('participant-name').value = p.nama;
+    el('participant-whatsapp').value = p.whatsapp || '';
+    el('participant-pin').value = p.pin || '';
+    el('participant-group').value = p.kelompok_id || '';
     el('participant-target').value = p.target_saving ? Number(p.target_saving).toLocaleString('id-ID') : '';
     openModal('anggota-modal');
   };
   window.handleParticipantSubmit = function (e) {
     e.preventDefault();
+    var btn = e.target.querySelector('button[type=submit]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
     var id = el('edit-participant-id').value;
-    save({ action: 'saveAnggota', data: { id: id, nama: el('participant-name').value, whatsapp: el('participant-whatsapp').value, pin: el('participant-pin').value, kelompok_id: el('participant-group').value, target_saving: Number(String(el('participant-target').value).replace(/[^\d]/g, '')) || 0 } })
-      .then(function () { closeModal('anggota-modal'); toast('Tersimpan', 'success'); return loadData(); })
-      .then(function () { fillGroupSelect(); renderCurrentPage(); }).catch(function (e) { toast(e.message, 'error'); });
+    save({
+      action: 'saveAnggota',
+      data: {
+        id: id,
+        nama: el('participant-name').value,
+        whatsapp: el('participant-whatsapp').value,
+        pin: el('participant-pin').value,
+        kelompok_id: el('participant-group').value,
+        target_saving: Number(String(el('participant-target').value).replace(/[^\d]/g, '')) || 0
+      }
+    })
+      .then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Anggota'; }
+        closeModal('anggota-modal');
+        toast('Tersimpan', 'success');
+        return loadData();
+      })
+      .then(function () {
+        fillGroupSelect();
+        renderCurrentPage();
+      })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Anggota'; }
+        toast(e.message, 'error');
+      });
   };
 
   function todayStr() {
